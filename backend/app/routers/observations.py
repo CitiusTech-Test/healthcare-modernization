@@ -28,9 +28,7 @@ def list_observations(
 
 
 @router.get("/{observation_id}", response_model=ObservationRead)
-def get_observation(
-    observation_id: uuid.UUID, db: Session = Depends(get_db)
-) -> Observation:
+def get_observation(observation_id: uuid.UUID, db: Session = Depends(get_db)) -> Observation:
     obs = db.query(Observation).filter(Observation.id == observation_id).first()
     if not obs:
         raise HTTPException(status_code=404, detail="Observation not found")
@@ -38,9 +36,7 @@ def get_observation(
 
 
 @router.post("/", response_model=ObservationRead, status_code=201)
-def create_observation(
-    body: ObservationCreate, db: Session = Depends(get_db)
-) -> Observation:
+def create_observation(body: ObservationCreate, db: Session = Depends(get_db)) -> Observation:
     if not db.query(Patient).filter(Patient.id == body.patient_id).first():
         raise HTTPException(status_code=404, detail="Patient not found")
     obs = Observation(**body.model_dump())

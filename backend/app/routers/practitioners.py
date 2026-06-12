@@ -28,21 +28,15 @@ def list_practitioners(
 
 
 @router.get("/{practitioner_id}", response_model=PractitionerRead)
-def get_practitioner(
-    practitioner_id: uuid.UUID, db: Session = Depends(get_db)
-) -> Practitioner:
-    practitioner = (
-        db.query(Practitioner).filter(Practitioner.id == practitioner_id).first()
-    )
+def get_practitioner(practitioner_id: uuid.UUID, db: Session = Depends(get_db)) -> Practitioner:
+    practitioner = db.query(Practitioner).filter(Practitioner.id == practitioner_id).first()
     if not practitioner:
         raise HTTPException(status_code=404, detail="Practitioner not found")
     return practitioner
 
 
 @router.post("/", response_model=PractitionerRead, status_code=201)
-def create_practitioner(
-    body: PractitionerCreate, db: Session = Depends(get_db)
-) -> Practitioner:
+def create_practitioner(body: PractitionerCreate, db: Session = Depends(get_db)) -> Practitioner:
     existing = db.query(Practitioner).filter(Practitioner.npi == body.npi).first()
     if existing:
         raise HTTPException(status_code=409, detail="NPI already exists")
@@ -59,9 +53,7 @@ def update_practitioner(
     body: PractitionerUpdate,
     db: Session = Depends(get_db),
 ) -> Practitioner:
-    practitioner = (
-        db.query(Practitioner).filter(Practitioner.id == practitioner_id).first()
-    )
+    practitioner = db.query(Practitioner).filter(Practitioner.id == practitioner_id).first()
     if not practitioner:
         raise HTTPException(status_code=404, detail="Practitioner not found")
     for field, value in body.model_dump(exclude_unset=True).items():
