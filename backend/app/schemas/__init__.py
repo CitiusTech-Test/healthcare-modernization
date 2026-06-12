@@ -3,6 +3,7 @@ from app.schemas.appointment import (
     AppointmentRead,
     AppointmentUpdate,
 )
+from app.schemas.error import ErrorDetail, ErrorResponse
 from app.schemas.observation import ObservationCreate, ObservationRead
 from app.schemas.patient import PatientCreate, PatientRead, PatientUpdate
 from app.schemas.practitioner import (
@@ -15,6 +16,8 @@ __all__ = [
     "AppointmentCreate",
     "AppointmentRead",
     "AppointmentUpdate",
+    "ErrorDetail",
+    "ErrorResponse",
     "ObservationCreate",
     "ObservationRead",
     "PatientCreate",
