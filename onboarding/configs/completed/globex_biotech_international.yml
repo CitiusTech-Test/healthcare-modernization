@@ -1,0 +1,282 @@
+# ============================================================================
+# MIDAS Customer Onboarding Configuration
+# Customer: Globex BioTech International
+# Generated: 2025-06-24
+# Status: PENDING REVIEW
+#
+# Generated from onboarding request: requests/globex_biotech_request.md
+# Cross-referenced against DBT metadata catalog:
+#   - US dataset: available, certified (staging/usa/schema.yml)
+#   - Germany dataset: available, certified (staging/germany/schema.yml)
+#   - Brazil dataset: available, pending certification (staging/brazil/schema.yml)
+#
+# Note: Customer has expressed interest in Japan and South Korea for Q3 2025.
+# Access scopes are designed to be extensible for future country additions.
+# ============================================================================
+
+customer:
+  name: Globex BioTech International
+  customer_id: CUST-GBI-001
+  contract_id: CNT-2025-0089
+  tier: enterprise
+  primary_contact: data-ops@globexbiotech.example.com
+  region: Global
+
+# --- Snowflake Share Definition ---
+snowflake_share:
+  share_name: MIDAS_SHARE_GLOBEX_BIOTECH
+  database: MIDAS_PROD
+  schemas:
+    - name: MARTS_DELIVERY
+      tables:
+        - name: RPT_CUSTOMER_DATA_SHARE
+          columns_included:
+            - country_code
+            - period_year
+            - period_month
+            - therapeutic_area
+            - atc_code
+            - molecule_name
+            - manufacturer
+            - channel
+            - total_units         # volume access per contract
+            - total_revenue_usd   # revenue access per NDA
+          columns_excluded:
+            # PII excluded per customer request — aggregated product/molecule only
+            - prescriber_npi
+            - prescriber_id
+            - prescriber_crm
+            - hospital_id
+            - patient_segment
+          row_filter: >-
+            country_code IN ('US', 'DE', 'BR')
+            AND therapeutic_area IN ('Oncology', 'Cardiovascular', 'Onkologie')
+          sensitivity_max: confidential
+        - name: RPT_MARKET_SHARE_BY_CHANNEL
+          columns_included:
+            - country_code
+            - period_year
+            - period_month
+            - therapeutic_area
+            - molecule_name
+            - channel
+            - market_share_pct
+            - total_units
+          columns_excluded:
+            - prescriber_npi
+            - prescriber_id
+            - prescriber_crm
+          row_filter: >-
+            country_code IN ('US', 'DE', 'BR')
+            AND therapeutic_area IN ('Oncology', 'Cardiovascular', 'Onkologie')
+          sensitivity_max: confidential
+    - name: MARTS_CORE
+      tables:
+        - name: DIM_PRODUCT_MASTER
+          columns_included: all
+          columns_excluded:
+            - internal_cost_basis
+          row_filter: null
+          sensitivity_max: internal
+
+  share_consumer:
+    account_locator: GLOBEX_BIOTECH_PROD
+    cloud_provider: aws
+    cloud_region: us-east-1
+    organization: GLOBEXBIOTECH
+
+# --- Recipient Profile ---
+recipient:
+  recipient_name: GLOBEX_BIOTECH_INTERNATIONAL
+  recipient_type: external
+  authentication:
+    type: snowflake_secure_share
+    allowed_ip_ranges:
+      - 10.50.0.0/16      # Corporate VPN range 1 (per customer request)
+      - 172.20.0.0/16      # Corporate VPN range 2 (per customer request)
+    require_mfa: true
+  data_retention_days: 730  # Rolling 24 months per contract
+  allowed_operations:
+    - SELECT
+    - CREATE VIEW
+  restricted_operations:
+    - INSERT
+    - UPDATE
+    - DELETE
+    - CREATE TABLE
+
+# --- Access Scopes ---
+access_scopes:
+  countries:
+    - US    # Available — certified dataset
+    - DE    # Available — certified dataset
+    - BR    # Available — pending certification (schema.yml generated)
+    # Future expansion (Q3 2025):
+    # - JP  # Pending dataset onboarding
+    # - KR  # Pending dataset onboarding
+  therapeutic_areas:
+    - Oncology          # US/BR terminology
+    - Cardiovascular    # US/BR terminology
+    - Onkologie         # DE terminology (maps to Oncology)
+    # Note: German "Cardiovascular" uses same English term
+  date_range:
+    start: null   # Rolling 24-month window computed dynamically
+    end: null
+    rolling_months: 24
+  channels:
+    - Retail            # US
+    - Specialty         # US
+    - Hospital          # US
+    - Apotheke          # DE (retail pharmacy)
+    - Spezialapo        # DE (specialty pharmacy)
+    - Krankenhaus       # DE (hospital)
+    - Farmacia          # BR (retail pharmacy)
+    - Especializada     # BR (specialty pharmacy)
+    - Hospitalar        # BR (hospital)
+  sensitivity_ceiling: confidential
+  pii_access: false
+  revenue_access: true   # NDA in place per customer request
+  volume_access: true
+
+# --- Network Routing Rules ---
+network_routing:
+  ingress:
+    # AWS PrivateLink required — no public internet exposure (per customer request)
+    type: aws_privatelink
+    endpoint_service: com.amazonaws.vpce.us-east-1.vpce-svc-midas-prod
+    allowed_vpce_ids:
+      - vpce-globex-us-east-1-primary
+    security_group: sg-midas-share-globex
+  egress:
+    type: direct
+    allowed_destinations:
+      - globex-biotech-prod.us-east-1.snowflakecomputing.com
+  dns:
+    custom_domain: midas-share.globexbiotech.internal
+    zone_id: Z0GLOBEX789ABCDEF
+  # Secondary region for Frankfurt office
+  secondary_region:
+    type: aws_privatelink
+    endpoint_service: com.amazonaws.vpce.eu-central-1.vpce-svc-midas-prod-eu
+    allowed_vpce_ids:
+      - vpce-globex-eu-central-1-secondary
+    security_group: sg-midas-share-globex-eu
+
+# --- IAM Configuration ---
+iam:
+  snowflake_roles:
+    - role_name: MIDAS_READER_GLOBEX
+      privileges:
+        - USAGE ON DATABASE MIDAS_PROD
+        - USAGE ON SCHEMA MARTS_DELIVERY
+        - SELECT ON TABLE RPT_CUSTOMER_DATA_SHARE
+        - SELECT ON TABLE RPT_MARKET_SHARE_BY_CHANNEL
+        - USAGE ON SCHEMA MARTS_CORE
+        - SELECT ON TABLE DIM_PRODUCT_MASTER
+      granted_to:
+        - GLOBEX_BIOTECH_INTERNATIONAL
+    - role_name: MIDAS_MONITOR_GLOBEX
+      privileges:
+        - MONITOR ON DATABASE MIDAS_PROD
+      granted_to:
+        - GLOBEX_BIOTECH_INTERNATIONAL
+  aws_iam:
+    role_arn: arn:aws:iam::234567890123:role/midas-share-globex
+    policy_arn: arn:aws:iam::234567890123:policy/midas-share-readonly
+    trust_policy:
+      principal: arn:aws:iam::345678901234:root
+      condition:
+        StringEquals:
+          sts:ExternalId: MIDAS-GLOBEX-2025
+
+# --- Data Quality Gates ---
+data_quality_gates:
+  pre_share_checks:
+    - test: completeness
+      threshold: 0.95
+      columns:
+        - record_id
+        - country_code
+        - molecule_name
+        - revenue_usd
+        - unit_volume
+    - test: freshness
+      max_staleness_hours: 48   # Monthly refresh within 48h per contract
+      reference_column: load_date
+    - test: row_count_anomaly
+      deviation_threshold: 0.20
+      comparison: previous_period
+    - test: sensitivity_compliance
+      description: >
+        Verify no highly_confidential columns are exposed in share views.
+        Cross-reference column sensitivity tags from staging schema.yml
+        against columns_included in share definition.
+      columns_excluded_validation: true
+  on_failure: block_share_refresh
+
+# --- GDPR Compliance (for German data) ---
+gdpr_compliance:
+  enabled: true
+  data_processing_agreement: DPA-GLOBEX-2025-001
+  legal_basis: legitimate_interest
+  data_categories:
+    - aggregated_sales_data
+    - product_market_data
+  excluded_categories:
+    - prescriber_identifiers    # LANR excluded from share
+    - patient_identifiers       # No patient-level data in share
+  cross_border_transfer:
+    mechanism: standard_contractual_clauses
+    destination_countries:
+      - US    # Primary Snowflake region
+    safeguards:
+      - encryption_at_rest
+      - encryption_in_transit
+      - access_logging
+
+# --- LGPD Compliance (for Brazilian data) ---
+lgpd_compliance:
+  enabled: true
+  legal_basis: legitimate_interest
+  data_categories:
+    - aggregated_sales_data
+    - product_market_data
+  excluded_categories:
+    - prescriber_identifiers    # CRM excluded from share
+  dpo_notification: required
+
+# --- Audit & Compliance ---
+audit:
+  logging_enabled: true
+  log_destination: MIDAS_AUDIT.SHARE_ACCESS_LOG
+  retention_days: 2555  # 7 years for pharma regulatory compliance (per customer request)
+  alert_on:
+    - unauthorized_access_attempt
+    - schema_change
+    - share_consumer_added
+    - ip_range_violation
+    - mfa_bypass_attempt
+    - cross_border_data_access
+  audit_report_frequency: monthly
+  audit_report_recipients:
+    - data-ops@globexbiotech.example.com
+    - compliance@globexbiotech.example.com
+
+# --- Pending Dependencies ---
+# The following items require action before full provisioning:
+#
+# 1. Brazil dataset certification: stg_brazil_pharma_sales schema.yml has been
+#    generated but certification_status is 'pending'. Must be promoted to
+#    'certified' after DQ validation completes.
+#
+# 2. Japan and South Korea datasets (Q3 2025 expansion):
+#    - Seed data not yet available
+#    - Staging models not yet created
+#    - Run UC1 playbook when data arrives to generate metadata
+#    - Update access_scopes.countries to include JP, KR
+#    - Update row_filter on share tables
+#    - Add Japanese/Korean channel and segment terminology
+#
+# 3. RPT_MARKET_SHARE_BY_CHANNEL: Referenced in share definition but model
+#    not yet created in marts/delivery. Requires implementation before share
+#    activation.

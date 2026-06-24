@@ -1,0 +1,25 @@
+midas_snowflake:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MIDAS_DEVELOPER
+      database: MIDAS_DEV
+      warehouse: MIDAS_WH_DEV
+      schema: DEV
+      threads: 4
+      client_session_keep_alive: false
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MIDAS_ADMIN
+      database: MIDAS_PROD
+      warehouse: MIDAS_WH_PROD
+      schema: PROD
+      threads: 8
+      client_session_keep_alive: true

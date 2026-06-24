@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fct_global_pharma_sales
+    description: >
+      Consolidated global pharmaceutical sales fact table. Unions all country-level
+      staging datasets into a single analytics-ready table. Used for cross-country
+      molecule-level comparisons, therapeutic area analysis, and manufacturer
+      market share reporting. Revenue figures are in local currency at staging;
+      USD conversion applied via FX rate joins in downstream reporting views.
+    meta:
+      owner: midas-data-engineering
+      data_domain: pharmaceutical_sales
+      refresh_cadence: monthly
+      certification_status: certified
+      sensitivity_classification: confidential
+      shareable: true
+      share_restrictions:
+        - revenue fields require NDA
+        - prescriber identifiers excluded from shares
+        - volume data aggregated to therapeutic area minimum
+    columns:
+      - name: sales_key
+        description: Surrogate key for the global sales fact table.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: record_id
+        description: Source system record identifier. Unique within each country.
+        data_tests:
+          - not_null
+
+      - name: country_code
+        description: ISO 3166-1 alpha-2 country code.
+        data_tests:
+          - not_null
+
+      - name: molecule_name
+        description: >
+          INN standardized across all countries. Primary join key for
+          cross-country analytics.
+        data_tests:
+          - not_null

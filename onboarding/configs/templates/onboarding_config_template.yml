@@ -1,0 +1,137 @@
+# ============================================================================
+# MIDAS Customer Onboarding Configuration Template
+# Version: 2.0
+# Last Updated: 2025-06-01
+#
+# Instructions:
+#   1. Fill in all fields marked with <<PLACEHOLDER>>
+#   2. Remove comments once values are populated
+#   3. Run validation: python scripts/validate_config.py <this_file>
+#   4. Submit PR for review by midas-data-engineering team
+# ============================================================================
+
+customer:
+  name: <<CUSTOMER_NAME>>
+  customer_id: <<CUST-PREFIX-NNN>>
+  contract_id: <<CNT-YYYY-NNNN>>
+  tier: <<standard|enterprise|premium>>
+  primary_contact: <<email>>
+  region: <<North America|Europe|Asia Pacific|Latin America>>
+
+# --- Snowflake Share Definition ---
+snowflake_share:
+  share_name: MIDAS_SHARE_<<CUSTOMER_SHORT_NAME>>
+  database: MIDAS_PROD
+  schemas:
+    - name: MARTS_DELIVERY
+      tables:
+        - name: RPT_CUSTOMER_DATA_SHARE
+          columns_included:
+            # Add columns the customer should see
+            - country_code
+            - period_year
+            - period_month
+            - therapeutic_area
+            - atc_code
+            - molecule_name
+            - manufacturer
+            - channel
+            # Add volume/revenue based on contract
+          columns_excluded:
+            # Always exclude PII
+            - prescriber_npi
+            - prescriber_id
+            - prescriber_crm
+            - hospital_id
+          row_filter: "country_code IN (<<COUNTRY_LIST>>)"
+          sensitivity_max: <<public|internal|confidential>>
+
+  share_consumer:
+    account_locator: <<SNOWFLAKE_ACCOUNT_LOCATOR>>
+    cloud_provider: <<aws|azure|gcp>>
+    cloud_region: <<REGION>>
+    organization: <<ORG_NAME>>
+
+# --- Recipient Profile ---
+recipient:
+  recipient_name: <<RECIPIENT_NAME>>
+  recipient_type: <<internal|external>>
+  authentication:
+    type: <<snowflake_secure_share|token_based>>
+    allowed_ip_ranges: []
+    require_mfa: true
+  data_retention_days: <<DAYS>>
+  allowed_operations:
+    - SELECT
+  restricted_operations:
+    - INSERT
+    - UPDATE
+    - DELETE
+    - CREATE TABLE
+
+# --- Access Scopes ---
+access_scopes:
+  countries: []       # e.g., [US, DE, BR]
+  therapeutic_areas: []  # e.g., [Cardiovascular, Oncology]
+  date_range:
+    start: <<YYYY-MM-DD>>
+    end: null
+  channels: []        # e.g., [Retail, Hospital]
+  sensitivity_ceiling: <<public|internal|confidential>>
+  pii_access: false
+  revenue_access: <<true|false>>
+  volume_access: <<true|false>>
+
+# --- Network Routing Rules ---
+network_routing:
+  ingress:
+    type: <<aws_privatelink|azure_private_link|gcp_private_service_connect|public>>
+    endpoint_service: <<ENDPOINT_SERVICE_NAME>>
+    allowed_vpce_ids: []
+    security_group: <<SECURITY_GROUP_ID>>
+  egress:
+    type: direct
+    allowed_destinations: []
+  dns:
+    custom_domain: <<CUSTOM_DOMAIN or null>>
+    zone_id: <<ZONE_ID or null>>
+
+# --- IAM Configuration ---
+iam:
+  snowflake_roles:
+    - role_name: MIDAS_READER_<<CUSTOMER_SHORT>>
+      privileges:
+        - USAGE ON DATABASE MIDAS_PROD
+        - USAGE ON SCHEMA MARTS_DELIVERY
+        - SELECT ON TABLE RPT_CUSTOMER_DATA_SHARE
+      granted_to:
+        - <<RECIPIENT_NAME>>
+  aws_iam:
+    role_arn: <<ARN or null>>
+    policy_arn: <<ARN or null>>
+    trust_policy:
+      principal: <<PRINCIPAL_ARN>>
+      condition:
+        StringEquals:
+          sts:ExternalId: <<EXTERNAL_ID>>
+
+# --- Data Quality Gates ---
+data_quality_gates:
+  pre_share_checks:
+    - test: completeness
+      threshold: 0.95
+      columns: [record_id, country_code, molecule_name]
+    - test: freshness
+      max_staleness_hours: 48
+      reference_column: load_date
+  on_failure: block_share_refresh
+
+# --- Audit & Compliance ---
+audit:
+  logging_enabled: true
+  log_destination: MIDAS_AUDIT.SHARE_ACCESS_LOG
+  retention_days: 2555
+  alert_on:
+    - unauthorized_access_attempt
+    - schema_change
+    - share_consumer_added

@@ -1,0 +1,299 @@
+version: 2
+
+models:
+  - name: stg_germany_pharma_sales
+    description: >
+      Staged pharmaceutical sales data for the German market sourced from IQVIA
+      IMS Direct. Contains monthly product-level sales volumes and revenue across
+      Apotheke (retail pharmacy), Spezialapo (specialty pharmacy), and Krankenhaus
+      (hospital) channels. German market uses local naming conventions for channels,
+      pack forms, and geographic regions (Bundesländer).
+    meta:
+      owner: midas-data-engineering
+      country: DE
+      data_domain: pharmaceutical_sales
+      refresh_cadence: monthly
+      source_system: IMS_DIRECT
+      certification_status: certified
+      pii_contains: true
+      sensitivity_classification: confidential
+    columns:
+      - name: record_id
+        description: >
+          Unique identifier for each sales record. Format: DEU-{YEAR}-{SEQ}.
+          Primary key for deduplication and lineage tracking.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+        data_tests:
+          - unique
+          - not_null
+
+      - name: country_code
+        description: >
+          ISO 3166-1 alpha-2 country code. Always 'DE' for this dataset.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['DE']
+
+      - name: period_year
+        description: Calendar year of the reporting period.
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: time
+        data_tests:
+          - not_null
+
+      - name: period_month
+        description: Calendar month of the reporting period (1-12).
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: time
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+      - name: period_key
+        description: >
+          Surrogate key for period dimension joins. Derived from country_code,
+          period_year, period_month.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+
+      - name: product_id
+        description: >
+          IQVIA internal product identifier. Format: PRD-{NNNNN}. Maps to the
+          global MIDAS product master. German products may have different brand
+          names than their US equivalents (e.g., Sortis vs. Lipitor).
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: product_name
+        description: >
+          Brand name of the pharmaceutical product as registered in the German market.
+          May differ from US/global brand names.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: molecule_name
+        description: >
+          International nonproprietary name (INN) of the active pharmaceutical
+          ingredient. Standardized across countries for molecule-level analytics.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: therapeutic_area
+        description: >
+          Therapeutic classification using German terminology where applicable
+          (e.g., Immunologie, Onkologie). Maps to IQVIA's global therapeutic
+          area taxonomy.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+
+      - name: atc_code
+        description: >
+          WHO ATC classification code at level 5 (chemical substance).
+          Standardized across countries.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: manufacturer
+        description: Marketing authorization holder in the German market.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+
+      - name: pack_form
+        description: >
+          Physical dosage form using German terminology (Tablette, Injektion, Kapsel).
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+
+      - name: pack_size
+        description: Number of units per pack.
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: product
+
+      - name: channel
+        description: >
+          Distribution channel using German terminology. Values: Apotheke (retail
+          pharmacy), Spezialapo (specialty pharmacy), Krankenhaus (hospital).
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: distribution
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Apotheke', 'Spezialapo', 'Krankenhaus']
+
+      - name: unit_volume
+        description: >
+          Total Standardeinheiten (standard units) sold. Normalized for
+          cross-product and cross-country comparability.
+        meta:
+          sensitivity: confidential
+          data_type: integer
+          business_domain: sales
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: unit_type
+        description: Unit measurement type. 'Standardeinheiten' for German market.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: sales
+
+      - name: revenue_usd
+        description: >
+          Revenue in EUR (renamed to revenue_usd at staging for schema consistency;
+          actual USD conversion happens in marts layer using FX rates).
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: revenue_local
+        description: Total revenue in local currency (EUR).
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+        data_tests:
+          - not_null
+
+      - name: currency_code
+        description: ISO 4217 currency code. Always 'EUR' for Germany.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: financial
+        data_tests:
+          - not_null
+
+      - name: price_per_unit
+        description: Average selling price per standard unit in EUR.
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+
+      - name: hospital_id
+        description: >
+          German hospital identifier for Krankenhaus channel sales. Format: KH-{NNNN}.
+          Null for Apotheke and Spezialapo channels.
+        meta:
+          sensitivity: confidential
+          data_type: varchar
+          business_domain: facility
+
+      - name: prescriber_id
+        description: >
+          Lebenslange Arztnummer (LANR) - German physician identifier. Subject to
+          BDSG/GDPR data protection requirements. Format: LANR-{NNNNNN}.
+        meta:
+          sensitivity: highly_confidential
+          data_type: varchar
+          business_domain: prescriber
+          pii: true
+          gdpr_category: professional_identifier
+
+      - name: patient_segment
+        description: >
+          German payer segment. GKV = Gesetzliche Krankenversicherung (statutory
+          health insurance), PKV = Private Krankenversicherung (private insurance).
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: payer
+        data_tests:
+          - accepted_values:
+              values: ['GKV', 'PKV', 'Stationaer']
+
+      - name: region_code
+        description: IQVIA region code within Germany (e.g., DE-NW, DE-BY).
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+
+      - name: bundesland
+        description: >
+          German federal state (Bundesland) where the sale was recorded.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+
+      - name: data_source
+        description: IQVIA data collection methodology identifier.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+
+      - name: load_date
+        description: Date when the record was loaded into MIDAS.
+        meta:
+          sensitivity: internal
+          data_type: date
+          business_domain: system
+        data_tests:
+          - not_null
+
+      - name: is_validated
+        description: Whether the record passed upstream validation.
+        meta:
+          sensitivity: internal
+          data_type: boolean
+          business_domain: system
+        data_tests:
+          - not_null
+
+      - name: _loaded_at
+        description: DBT pipeline load timestamp. System-generated.
+        meta:
+          sensitivity: internal
+          data_type: timestamp
+          business_domain: system
