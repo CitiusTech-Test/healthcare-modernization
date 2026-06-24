@@ -38,6 +38,15 @@ models:
       brazil:
         +schema: staging_brazil
         +tags: ["country_brazil"]
+      japan:
+        +schema: staging_japan
+        +tags: ["country_japan"]
+      south_korea:
+        +schema: staging_south_korea
+        +tags: ["country_south_korea"]
+      france:
+        +schema: staging_france
+        +tags: ["country_france"]
     marts:
       +materialized: table
       +schema: marts

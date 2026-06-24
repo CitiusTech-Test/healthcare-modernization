@@ -69,18 +69,30 @@ Every staging model must have these minimum tests:
 - **US**: Retail, Specialty, Hospital
 - **DE**: Apotheke, Spezialapo, Krankenhaus
 - **BR**: Farmacia, Especializada, Hospitalar
+- **JP**: Yakkyoku, Senmon, Byouin
+- **KR**: Yakguk, Jeonmun, Byeongwon
+- **FR**: Officine, Retrocession, Hospitalier
 
 ### Patient Segment by Country
 - **US**: Commercial, Institutional
 - **DE**: GKV, PKV, Stationaer
 - **BR**: SUS, Privado, Institucional
+- **JP**: NHI, Jiyushinryo
+- **KR**: NHI
+- **FR**: Securite Sociale, Mutuelle, Hospitalier
 
 ### Prescriber Identifier by Country
 - **US**: NPI (prescriber_npi) — HIPAA regulated
 - **DE**: LANR (prescriber_id) — GDPR regulated
 - **BR**: CRM (prescriber_crm) — LGPD regulated
+- **JP**: JPDR (prescriber_id) — APPI regulated
+- **KR**: KPDR (prescriber_id) — PIPA regulated
+- **FR**: RPPS (prescriber_rpps) — CNIL/GDPR regulated
 
 ### Geographic Fields
 - **US**: region_code + state_code
 - **DE**: region_code + bundesland
 - **BR**: region_code + estado
+- **JP**: region_code + prefecture
+- **KR**: region_code + province
+- **FR**: region_code + region_name
