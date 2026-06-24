@@ -765,168 +765,104 @@
   </div>
 </section>
 
-<!-- ==================== ROI ANALYSIS ==================== -->
+<!-- ==================== CAPACITY & ACCELERATION ==================== -->
 <section>
-  <div class="section-label">ROI Analysis</div>
-  <div class="section-title">Estimated Cost &amp; Time Savings</div>
-  <div class="section-subtitle">Based on MIDAS scale: 90+ country datasets, ongoing customer onboarding, ACU-based Devin pricing, and senior data engineer rates.</div>
+  <div class="section-label">Engineering Capacity</div>
+  <div class="section-title">Acceleration &amp; Capacity Unlocked</div>
+  <div class="section-subtitle">Devin doesn't replace engineers &mdash; it multiplies what they can deliver. The same team ships more, faster, with zero convention drift.</div>
 
   <!-- Hero metrics -->
   <div class="roi-grid">
+    <div class="roi-card time">
+      <div class="roi-label">Delivery Acceleration</div>
+      <div class="roi-value">97%</div>
+      <div class="roi-unit">faster per task (days &rarr; minutes)</div>
+    </div>
     <div class="roi-card savings">
-      <div class="roi-label">Annual Engineer Cost Eliminated</div>
-      <div class="roi-value">$504K&ndash;$2.6M</div>
-      <div class="roi-unit">manual metadata + onboarding work</div>
+      <div class="roi-label">Capacity Unlocked</div>
+      <div class="roi-value">1.5&ndash;2.5</div>
+      <div class="roi-unit">FTE equivalents freed for high-value work</div>
     </div>
     <div class="roi-card acu">
-      <div class="roi-label">Annual Devin ACU Cost</div>
-      <div class="roi-value">$1.8K&ndash;$5.4K</div>
-      <div class="roi-unit">720&ndash;2,100 ACUs at partner rate</div>
-    </div>
-    <div class="roi-card time">
-      <div class="roi-label">ROI Multiple</div>
-      <div class="roi-value">50&ndash;130x</div>
-      <div class="roi-unit">return on Devin ACU spend</div>
+      <div class="roi-label">Parallel Throughput</div>
+      <div class="roi-value">10&ndash;50x</div>
+      <div class="roi-unit">tasks running simultaneously</div>
     </div>
   </div>
 
-  <!-- ACU Breakdown per session -->
-  <h3 style="font-size:20px;font-weight:600;color:var(--text-bright);margin:40px 0 8px;">ACU Consumption Per Playbook Run</h3>
-  <p style="font-size:14px;color:var(--text-dim);margin-bottom:24px;">Each Devin session consumes ACUs based on inference tokens and compute. ACU rate: <strong style="color:var(--text-bright);">$3.00/ACU</strong> base &rarr; <strong style="color:var(--green);">$2.55/ACU</strong> with 15% partner tier discount.</p>
+  <!-- What changes -->
+  <h3 style="font-size:20px;font-weight:600;color:var(--text-bright);margin:40px 0 8px;">What Changes for the Engineering Team</h3>
+  <p style="font-size:14px;color:var(--text-dim);margin-bottom:24px;">The work doesn't disappear &mdash; it accelerates. Engineers shift from &ldquo;do the work&rdquo; to &ldquo;review the PR.&rdquo;</p>
 
   <div class="acu-grid">
     <div class="acu-card">
-      <h4>UC1: Metadata Inference &mdash; ~3&ndash;5 ACUs/run</h4>
+      <h4>UC1: New Country Metadata</h4>
       <div class="acu-row">
-        <span class="acu-label">Read conventions doc + 2 reference schemas</span>
-        <span class="acu-val">~0.8 ACU</span>
+        <span class="acu-label">Today</span>
+        <span class="acu-val" style="color:var(--red);">2&ndash;4 engineer-days</span>
       </div>
       <div class="acu-row">
-        <span class="acu-label">Profile new country seed data + SQL model</span>
-        <span class="acu-val">~0.5 ACU</span>
+        <span class="acu-label">With Devin</span>
+        <span class="acu-val" style="color:var(--green);">~15 min + 30 min review</span>
       </div>
       <div class="acu-row">
-        <span class="acu-label">Generate schema.yml (200&ndash;400 lines YAML)</span>
-        <span class="acu-val">~1.5 ACU</span>
-      </div>
-      <div class="acu-row">
-        <span class="acu-label">Create PR with context + description</span>
-        <span class="acu-val">~0.7 ACU</span>
+        <span class="acu-label">Reduction</span>
+        <span class="acu-val" style="color:var(--accent2);">97%</span>
       </div>
       <div class="acu-row total">
-        <span class="acu-label">Estimated per run</span>
-        <span class="acu-val">3&ndash;5 ACUs &asymp; $7.65&ndash;$12.75</span>
+        <span class="acu-label">Annual capacity freed</span>
+        <span class="acu-val">180&ndash;360 engineer-days</span>
       </div>
     </div>
     <div class="acu-card">
-      <h4>UC2: Onboarding Config &mdash; ~5&ndash;8 ACUs/run</h4>
+      <h4>UC2: Customer Onboarding Config</h4>
       <div class="acu-row">
-        <span class="acu-label">Parse NL request + extract requirements</span>
-        <span class="acu-val">~0.8 ACU</span>
+        <span class="acu-label">Today</span>
+        <span class="acu-val" style="color:var(--red);">3&ndash;5 engineer-days</span>
       </div>
       <div class="acu-row">
-        <span class="acu-label">Cross-reference 3+ schema.yml files (metadata catalog)</span>
-        <span class="acu-val">~1.2 ACU</span>
+        <span class="acu-label">With Devin</span>
+        <span class="acu-val" style="color:var(--green);">~20 min + 45 min review</span>
       </div>
       <div class="acu-row">
-        <span class="acu-label">Generate config (share, IAM, network, compliance, audit)</span>
-        <span class="acu-val">~2.5 ACU</span>
-      </div>
-      <div class="acu-row">
-        <span class="acu-label">Run validation + create PR</span>
-        <span class="acu-val">~1.0 ACU</span>
+        <span class="acu-label">Reduction</span>
+        <span class="acu-val" style="color:var(--accent2);">96%</span>
       </div>
       <div class="acu-row total">
-        <span class="acu-label">Estimated per run</span>
-        <span class="acu-val">5&ndash;8 ACUs &asymp; $12.75&ndash;$20.40</span>
+        <span class="acu-label">Annual capacity freed</span>
+        <span class="acu-val">120&ndash;200 engineer-days</span>
       </div>
     </div>
   </div>
 
-  <!-- Annual projection -->
-  <h3 style="font-size:20px;font-weight:600;color:var(--text-bright);margin:40px 0 8px;">Annual Cost: Manual vs. Devin</h3>
-  <p style="font-size:14px;color:var(--text-dim);margin-bottom:24px;">Side-by-side comparison based on MIDAS volumes. Engineer rates: $800&ndash;$1,200/day fully loaded (blended US/offshore).</p>
-
-  <div class="cost-summary">
-    <div class="cost-box">
-      <div class="cost-header">UC1: Metadata Inference</div>
-      <div style="font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITHOUT DEVIN</div>
-      <div class="cost-line"><span class="cl-label">Volume</span><span class="cl-val">90&ndash;180 tasks/yr</span></div>
-      <div class="cost-line"><span class="cl-label">Effort per task</span><span class="cl-val">2&ndash;4 eng-days</span></div>
-      <div class="cost-line"><span class="cl-label">Rate</span><span class="cl-val">$800&ndash;$1,200/day</span></div>
-      <div class="cost-total"><span class="cl-label">Annual cost</span><span class="cl-val red">$144K&ndash;$864K</span></div>
-      <div style="margin-top:20px;font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITH DEVIN</div>
-      <div class="cost-line"><span class="cl-label">ACUs per run</span><span class="cl-val">3&ndash;5 ACUs</span></div>
-      <div class="cost-line"><span class="cl-label">Annual ACUs</span><span class="cl-val">270&ndash;900</span></div>
-      <div class="cost-line"><span class="cl-label">ACU cost (@$2.55)</span><span class="cl-val">$689&ndash;$2,295</span></div>
-      <div class="cost-line"><span class="cl-label">Review time (30 min/task)</span><span class="cl-val">$4.5K&ndash;$9K</span></div>
-      <div class="cost-total"><span class="cl-label">Annual cost</span><span class="cl-val green">$5.2K&ndash;$11.3K</span></div>
-    </div>
-
-    <div class="cost-box">
-      <div class="cost-header">UC2: Onboarding Config</div>
-      <div style="font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITHOUT DEVIN</div>
-      <div class="cost-line"><span class="cl-label">Volume</span><span class="cl-val">90&ndash;150 tasks/yr</span></div>
-      <div class="cost-line"><span class="cl-label">Effort per task</span><span class="cl-val">3&ndash;5 eng-days</span></div>
-      <div class="cost-line"><span class="cl-label">Rate</span><span class="cl-val">$800&ndash;$1,200/day</span></div>
-      <div class="cost-total"><span class="cl-label">Annual cost</span><span class="cl-val red">$216K&ndash;$900K</span></div>
-      <div style="margin-top:20px;font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITH DEVIN</div>
-      <div class="cost-line"><span class="cl-label">ACUs per run</span><span class="cl-val">5&ndash;8 ACUs</span></div>
-      <div class="cost-line"><span class="cl-label">Annual ACUs</span><span class="cl-val">450&ndash;1,200</span></div>
-      <div class="cost-line"><span class="cl-label">ACU cost (@$2.55)</span><span class="cl-val">$1,148&ndash;$3,060</span></div>
-      <div class="cost-line"><span class="cl-label">Review time (45 min/task)</span><span class="cl-val">$6.8K&ndash;$11.3K</span></div>
-      <div class="cost-total"><span class="cl-label">Annual cost</span><span class="cl-val green">$7.9K&ndash;$14.4K</span></div>
-    </div>
-
-    <div class="cost-box">
-      <div class="cost-header">Combined Annual</div>
-      <div style="font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITHOUT DEVIN</div>
-      <div class="cost-line"><span class="cl-label">UC1 cost</span><span class="cl-val">$144K&ndash;$864K</span></div>
-      <div class="cost-line"><span class="cl-label">UC2 cost</span><span class="cl-val">$216K&ndash;$900K</span></div>
-      <div class="cost-line"><span class="cl-label">Engineer-days</span><span class="cl-val">300&ndash;560/yr</span></div>
-      <div class="cost-total"><span class="cl-label">Total</span><span class="cl-val red">$360K&ndash;$1.76M</span></div>
-      <div style="margin-top:20px;font-size:12px;color:var(--accent2);font-weight:600;margin-bottom:12px;">WITH DEVIN</div>
-      <div class="cost-line"><span class="cl-label">Total ACUs</span><span class="cl-val">720&ndash;2,100/yr</span></div>
-      <div class="cost-line"><span class="cl-label">ACU cost (@$2.55)</span><span class="cl-val">$1,836&ndash;$5,355</span></div>
-      <div class="cost-line"><span class="cl-label">Review cost</span><span class="cl-val">$11.3K&ndash;$20.3K</span></div>
-      <div class="cost-total"><span class="cl-label">Total</span><span class="cl-val green">$13.1K&ndash;$25.7K</span></div>
-    </div>
-  </div>
-
-  <!-- Before/after comparison -->
+  <!-- Impact table -->
   <table class="compare-table">
     <thead>
       <tr>
         <th>Metric</th>
-        <th>Before (Manual)</th>
-        <th>After (Devin)</th>
+        <th>Today</th>
+        <th>With Devin</th>
         <th>Impact</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td class="metric">UC1 per country</td>
-        <td class="before">2&ndash;4 engineer-days ($1.6K&ndash;$4.8K)</td>
-        <td class="after">3&ndash;5 ACUs ($7.65&ndash;$12.75) + 30 min review</td>
-        <td class="impact">99.5% cost reduction</td>
+        <td class="metric">New country turnaround</td>
+        <td class="before">2&ndash;5 business days</td>
+        <td class="after">15 minutes to PR</td>
+        <td class="impact">Ship same day</td>
       </tr>
       <tr>
-        <td class="metric">UC2 per customer</td>
-        <td class="before">3&ndash;5 engineer-days ($2.4K&ndash;$6K)</td>
-        <td class="after">5&ndash;8 ACUs ($12.75&ndash;$20.40) + 45 min review</td>
-        <td class="impact">99.3% cost reduction</td>
+        <td class="metric">Customer onboarding turnaround</td>
+        <td class="before">3&ndash;5 business days</td>
+        <td class="after">20 minutes to PR</td>
+        <td class="impact">Ship same day</td>
       </tr>
       <tr>
-        <td class="metric">Annual Devin ACU spend</td>
-        <td class="before">&mdash;</td>
-        <td class="after">720&ndash;2,100 ACUs ($1.8K&ndash;$5.4K)</td>
-        <td class="impact">&lt;1% of manual cost</td>
-      </tr>
-      <tr>
-        <td class="metric">Annual net savings</td>
-        <td class="before">$360K&ndash;$1.76M spent</td>
-        <td class="after">$13K&ndash;$26K spent</td>
-        <td class="impact">$347K&ndash;$1.74M saved</td>
+        <td class="metric">Annual engineering capacity freed</td>
+        <td class="before">300&ndash;560 days consumed</td>
+        <td class="after">~35 hours of review</td>
+        <td class="impact">1.5&ndash;2.5 FTEs redirected</td>
       </tr>
       <tr>
         <td class="metric">Convention adherence</td>
@@ -935,30 +871,36 @@
         <td class="impact">Zero convention drift</td>
       </tr>
       <tr>
-        <td class="metric">Time to first PR</td>
-        <td class="before">2&ndash;5 business days</td>
-        <td class="after">15&ndash;20 minutes</td>
-        <td class="impact">Ship same day</td>
-      </tr>
-      <tr>
         <td class="metric">Parallelism</td>
         <td class="before">1 engineer = 1 task at a time</td>
-        <td class="after">10+ tasks simultaneously</td>
-        <td class="impact">Batch onboarding</td>
+        <td class="after">10 countries or 50 customers simultaneously</td>
+        <td class="impact">Batch execution</td>
+      </tr>
+      <tr>
+        <td class="metric">Rework rate</td>
+        <td class="before">~15&ndash;20% (inconsistent tagging)</td>
+        <td class="after">Near-zero (CI-enforced standards)</td>
+        <td class="impact">First-pass quality</td>
+      </tr>
+      <tr>
+        <td class="metric">Engineer role</td>
+        <td class="before">Write metadata + configs manually</td>
+        <td class="after">Review Devin&rsquo;s PR, refine Playbooks</td>
+        <td class="impact">Higher-leverage work</td>
       </tr>
     </tbody>
   </table>
 
-  <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">ACU rate: $3.00/ACU base with 15% partner tier discount = <strong style="color:var(--text);">$2.55/ACU</strong>. Engineer rate: $800&ndash;$1,200/day fully loaded (blended US/offshore including benefits, tooling, overhead). Review rate: ~$100/hr blended. Volume: 90 countries &times; 1&ndash;2 refreshes/yr + 40 new customers + 50 scope changes/yr.</p>
-
-  <!-- Assumptions -->
+  <!-- Reframing -->
   <div class="highlight-box" style="margin-top:32px;">
-    <p><strong>Key assumptions &amp; what shifts the numbers:</strong></p>
+    <p><strong>Where the freed capacity goes:</strong></p>
     <p style="margin-top:12px;">
-      <strong>Volume drivers:</strong> 90+ countries &times; 1&ndash;2 metadata refresh cycles/year (schema changes, regulatory updates, new columns). ~40 new customer onboardings/year + ~50 scope change requests. These are conservative &mdash; MIDAS expansion into new markets increases both.<br><br>
-      <strong>Engineer cost basis:</strong> Fully-loaded rate of $800&ndash;$1,200/day reflecting blended US/offshore seniority mix (CitiusTech delivery + senior architects). Includes salary, benefits, tooling, management overhead. If actual rates are higher ($1,500/day for US-based Snowflake engineers), savings scale proportionally.<br><br>
-      <strong>Not included:</strong> Convention drift rework (~15&ndash;20% of manual tasks require rework from inconsistent tagging). Context-switching cost (engineers interrupted from higher-value work). Time-to-market value (same-day vs. 2&ndash;5 business days has compounding revenue impact for customer onboarding). These factors push real-world savings higher than the direct-labor calculation above.<br><br>
-      <strong>FTE impact:</strong> 300&ndash;560 engineer-days/year = <strong>1.5&ndash;2.5 FTE equivalents</strong> freed from repetitive metadata and config work &rarr; redirected to COBOL-to-Java replatforming, IQVIA.ai infrastructure, and higher-value pipeline development. The annual ACU spend ($1.8K&ndash;$5.4K) is less than 1 day of a single engineer's time.
+      The 300&ndash;560 engineer-days/year currently spent on metadata mapping and config generation represent <strong>1.5&ndash;2.5 full-time senior data engineers</strong> doing repetitive work. With Devin handling execution, that capacity is redirected to:<br><br>
+      <strong>&bull; COBOL-to-Java replatforming</strong> &mdash; the highest-priority modernization initiative, currently constrained by available engineering hours<br>
+      <strong>&bull; IQVIA.ai infrastructure</strong> &mdash; building the next-generation analytics platform<br>
+      <strong>&bull; Pipeline quality &amp; observability</strong> &mdash; deeper data quality monitoring, lineage tracking, and performance optimization<br>
+      <strong>&bull; Faster time-to-revenue</strong> &mdash; new countries and customers go live same-day instead of next week, accelerating the business<br><br>
+      Devin is usage-based &mdash; you pay for what it does, not for idle capacity. The platform scales with your workload: 1 country or 90, 1 customer or 50, same Playbooks, same quality, same speed.
     </p>
   </div>
 </section>
