@@ -1,0 +1,318 @@
+version: 2
+
+models:
+  - name: stg_usa_pharma_sales
+    description: >
+      Staged pharmaceutical sales data for the United States market sourced from
+      IQVIA IMS Direct. Contains monthly product-level sales volumes and revenue
+      across retail, specialty, and hospital channels. Each record represents a
+      product-channel-region combination for a given reporting period.
+    meta:
+      owner: midas-data-engineering
+      country: US
+      data_domain: pharmaceutical_sales
+      refresh_cadence: monthly
+      source_system: IMS_DIRECT
+      certification_status: certified
+      pii_contains: true
+      sensitivity_classification: confidential
+    columns:
+      - name: record_id
+        description: >
+          Unique identifier for each sales record. Format: {COUNTRY}-{YEAR}-{SEQ}.
+          Used as the primary key for deduplication and lineage tracking.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+        data_tests:
+          - unique
+          - not_null
+
+      - name: country_code
+        description: >
+          ISO 3166-1 alpha-2 country code. Always 'US' for this dataset.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['US']
+
+      - name: period_year
+        description: >
+          Calendar year of the reporting period (e.g., 2025).
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: time
+        data_tests:
+          - not_null
+
+      - name: period_month
+        description: >
+          Calendar month of the reporting period (1-12).
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: time
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+      - name: period_key
+        description: >
+          Surrogate key derived from country_code, period_year, and period_month.
+          Used for joining to period dimension tables.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+
+      - name: product_id
+        description: >
+          IQVIA internal product identifier. Format: PRD-{NNNNN}. Maps to the
+          global MIDAS product master.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: product_name
+        description: >
+          Brand name of the pharmaceutical product as registered in the local market.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: molecule_name
+        description: >
+          International nonproprietary name (INN) of the active pharmaceutical
+          ingredient. Used for cross-country molecule-level analytics.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: therapeutic_area
+        description: >
+          High-level therapeutic classification (e.g., Cardiovascular, Oncology,
+          Diabetes). Aligns with IQVIA's therapeutic area taxonomy.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+
+      - name: atc_code
+        description: >
+          WHO Anatomical Therapeutic Chemical (ATC) classification code. Level 5
+          specificity (chemical substance). Used for standardized cross-country
+          product grouping.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+        data_tests:
+          - not_null
+
+      - name: manufacturer
+        description: >
+          Name of the pharmaceutical manufacturer or marketing authorization holder.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: product
+
+      - name: pack_form
+        description: >
+          Physical dosage form of the product pack (e.g., Tablet, Injection, Capsule).
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: product
+
+      - name: pack_size
+        description: >
+          Number of units per pack (e.g., 30 tablets, 2 injections).
+        meta:
+          sensitivity: public
+          data_type: integer
+          business_domain: product
+
+      - name: channel
+        description: >
+          Distribution channel through which the sale occurred. Values: Retail,
+          Specialty, Hospital. Determines pricing tier and access restrictions.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: distribution
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Retail', 'Specialty', 'Hospital']
+
+      - name: unit_volume
+        description: >
+          Total number of standard units sold in the reporting period. Standard
+          units are normalized to the smallest dispensable unit for cross-product
+          comparability.
+        meta:
+          sensitivity: confidential
+          data_type: integer
+          business_domain: sales
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: unit_type
+        description: >
+          Type of unit measurement. Always 'Standard Units' for MIDAS data.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: sales
+
+      - name: revenue_usd
+        description: >
+          Total revenue in US dollars for the reporting period. For US market,
+          this equals revenue_local.
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+      - name: revenue_local
+        description: >
+          Total revenue in local currency (USD for US market).
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+        data_tests:
+          - not_null
+
+      - name: currency_code
+        description: >
+          ISO 4217 currency code for the local revenue figure.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: financial
+        data_tests:
+          - not_null
+
+      - name: price_per_unit
+        description: >
+          Average selling price per standard unit in local currency. Derived from
+          revenue_local / unit_volume.
+        meta:
+          sensitivity: highly_confidential
+          data_type: decimal
+          business_domain: financial
+
+      - name: hospital_id
+        description: >
+          IQVIA hospital identifier for institutional channel sales. Null for
+          retail and specialty channels. Format: HOSP-{NNNN}.
+        meta:
+          sensitivity: confidential
+          data_type: varchar
+          business_domain: facility
+          pii: false
+
+      - name: prescriber_npi
+        description: >
+          National Provider Identifier (NPI) of the prescribing physician. US-specific
+          identifier. Subject to HIPAA de-identification requirements in downstream
+          reporting.
+        meta:
+          sensitivity: highly_confidential
+          data_type: varchar
+          business_domain: prescriber
+          pii: true
+          hipaa_category: provider_identifier
+
+      - name: patient_segment
+        description: >
+          Payer segment classification. Values: Commercial (private insurance),
+          Institutional (hospital/facility-based).
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: payer
+        data_tests:
+          - accepted_values:
+              values: ['Commercial', 'Institutional']
+
+      - name: region_code
+        description: >
+          IQVIA-defined geographic region code within the US market (e.g., US-NE
+          for Northeast, US-SE for Southeast).
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+
+      - name: state_code
+        description: >
+          US state code (two-letter abbreviation) where the sale was recorded.
+        meta:
+          sensitivity: public
+          data_type: varchar
+          business_domain: geography
+
+      - name: data_source
+        description: >
+          Identifies the IQVIA data collection methodology. IMS_DIRECT indicates
+          direct supplier reporting.
+        meta:
+          sensitivity: internal
+          data_type: varchar
+          business_domain: system
+
+      - name: load_date
+        description: >
+          Date when the record was loaded into the MIDAS platform. Used for
+          incremental processing and audit trail.
+        meta:
+          sensitivity: internal
+          data_type: date
+          business_domain: system
+        data_tests:
+          - not_null
+
+      - name: is_validated
+        description: >
+          Boolean flag indicating whether the record has passed upstream data
+          quality validation checks.
+        meta:
+          sensitivity: internal
+          data_type: boolean
+          business_domain: system
+        data_tests:
+          - not_null
+
+      - name: _loaded_at
+        description: >
+          Timestamp when the record was loaded into the staging layer by the
+          DBT pipeline. System-generated.
+        meta:
+          sensitivity: internal
+          data_type: timestamp
+          business_domain: system
