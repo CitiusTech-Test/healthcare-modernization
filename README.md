@@ -14,6 +14,17 @@ A full-stack reference application demonstrating the modernization of healthcare
 └─────────────────────┘     └──────────────────────────┘     └──────────────┘
 ```
 
+### Request Data Flow
+
+A typical API request flows through the layers as follows:
+
+1. **React UI** issues a call via the typed client in `frontend/src/api/client.ts`.
+2. In development, the **Vite dev server** proxies `/api/*` to the backend on port 8000 (avoiding CORS); in Docker, the frontend's nginx serves the built app and the browser calls the API directly.
+3. **FastAPI** matches the path to a handler in `backend/app/routers/` (registered in `app/main.py`).
+4. **Pydantic v2 schemas** (`app/schemas/`) validate the request body and serialize the response.
+5. The handler uses a request-scoped **SQLAlchemy session** (`app/database.py`) to read/write **ORM models** (`app/models/`).
+6. **PostgreSQL** persists the FHIR-inspired records; the response is validated back through the Pydantic schema and returned to the client.
+
 ## Features
 
 - **Patient Management** — full CRUD for patient records with MRN, demographics, insurance, and allergy tracking
