@@ -2,6 +2,8 @@
 
 A full-stack reference application demonstrating the modernization of healthcare systems. Built with **FastAPI**, **React + TypeScript**, **PostgreSQL**, and **Docker**, this project showcases patterns commonly found in healthcare IT modernization initiatives including FHIR-inspired data models, RESTful APIs, and a modern responsive UI.
 
+> **Onboarding note:** Patton has completed the Devin onboarding.
+
 ---
 
 ## Architecture
