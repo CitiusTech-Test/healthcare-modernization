@@ -4,7 +4,7 @@ A full-stack reference application demonstrating the modernization of healthcare
 
 ---
 
-## Architecture
+## Architecture & Data Flow
 
 ```
 ┌─────────────────────┐     ┌──────────────────────────┐     ┌──────────────┐
@@ -13,6 +13,30 @@ A full-stack reference application demonstrating the modernization of healthcare
 │  Port 5173 (dev)     │     │  Port 8000               │     │  Port 5432   │
 └─────────────────────┘     └──────────────────────────┘     └──────────────┘
 ```
+
+### Layers
+
+- **Frontend (React + TypeScript)** — page components under `frontend/src/pages/` render the UI and call a typed API client in `frontend/src/api/client.ts`. In development the Vite dev server proxies `/api` calls to the backend, avoiding CORS.
+- **Backend (FastAPI)** — `backend/app/main.py` registers domain routers under the `/api/v1` prefix. Each router validates input with Pydantic schemas (`backend/app/schemas/`) and reads/writes data through SQLAlchemy ORM models (`backend/app/models/`).
+- **Database (PostgreSQL)** — accessed via a request-scoped SQLAlchemy session (`backend/app/database.py`). Tables are created from the ORM models on startup via the FastAPI lifespan hook.
+
+### Request lifecycle
+
+A typical read request (e.g. loading the patient list) flows like this:
+
+```
+User action (React page)
+  → API client fetch  →  GET /api/v1/patients/
+    → Vite proxy (dev) / nginx (prod)
+      → FastAPI router (patients)
+        → Pydantic validates query params
+          → SQLAlchemy session queries PostgreSQL
+        ← ORM rows serialized to Pydantic response models
+      ← JSON response
+  ← React updates state and re-renders
+```
+
+Writes (`POST` / `PATCH` / `DELETE`) follow the same path, but the request body is validated against a Pydantic schema before the router commits the change through the SQLAlchemy session.
 
 ## Features
 
